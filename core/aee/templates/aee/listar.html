@@ -11,15 +11,17 @@
         <p class="text-muted mb-0">Gerenciamento de estudantes do AEE</p>
     </div>
 
-    <a href="{% url 'cadastrar_estudante' %}"
-       class="btn btn-primary">
-        + Cadastrar estudante
-    </a>
+    <div>
+        <a href="{% url 'cadastrar_estudante' %}"
+           class="btn btn-primary">
+            + Cadastrar estudante
+        </a>
 
-    <a href="{% url 'listar_peis' %}"
-        class="btn btn-outline-primary">
-        Gerenciar PEIs
-    </a>
+        <a href="{% url 'listar_peis' %}"
+           class="btn btn-outline-primary">
+            Gerenciar PEIs
+        </a>
+    </div>
 </div>
 
 <!-- Pesquisa -->
@@ -81,6 +83,11 @@
                         <td>{{ estudante.curso }}</td>
 
                         <td class="text-center">
+
+                            <a href="{% url 'listar_acompanhamentos' estudante.id %}"
+                               class="btn btn-info btn-sm">
+                                Acompanhamentos
+                            </a>
 
                             <a href="{% url 'editar_estudante' estudante.id %}"
                                class="btn btn-warning btn-sm">

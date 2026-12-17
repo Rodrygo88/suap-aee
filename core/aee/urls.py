@@ -17,4 +17,5 @@ urlpatterns = [
     path('peis/<int:id>/devolver/',views.devolver_pei,name='devolver_pei'),
     path('peis/<int:id>/editar/',views.editar_pei,name='editar_pei'),
     path('peis/<int:id>/nova-versao/',views.criar_nova_versao,name='criar_nova_versao'),
-]
+    path('estudantes/<int:id>/acompanhamentos/',views.listar_acompanhamentos,name='listar_acompanhamentos'),
+    path('acompanhamentos/cadastrar/',views.cadastrar_acompanhamento,name='cadastrar_acompanhamento'),]

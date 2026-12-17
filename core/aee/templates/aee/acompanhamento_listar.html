@@ -1,0 +1,69 @@
+
+{% extends "aee/base.html" %}
+
+{% block title %}Acompanhamentos{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-primary">Acompanhamentos</h2>
+        <p class="text-muted mb-0">
+            Estudante: {{ estudante.nome }}
+        </p>
+    </div>
+
+    {% if eh_equipe %}
+        <a href="{% url 'cadastrar_acompanhamento' %}"
+           class="btn btn-primary">
+            + Novo acompanhamento
+        </a>
+    {% endif %}
+</div>
+
+{% for acompanhamento in acompanhamentos %}
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+
+        <h5 class="card-title">
+            {{ acompanhamento.data|date:"d/m/Y" }}
+        </h5>
+
+        <p>
+            <strong>Orientação pedagógica:</strong><br>
+            {{ acompanhamento.orientacao_pedagogica|linebreaksbr }}
+        </p>
+
+        {% if eh_equipe %}
+            <div class="border-top pt-3 mt-3">
+                <p>
+                    <strong>Observação sigilosa:</strong><br>
+                    {{ acompanhamento.observacao_sigilosa|default:"Nenhuma observação registrada."|linebreaksbr }}
+                </p>
+
+                <small class="text-muted">
+                    Autor: {{ acompanhamento.autor.username }}
+                </small>
+            </div>
+        {% else %}
+            <small class="text-muted">
+                Autor: {{ acompanhamento.autor__username }}
+            </small>
+        {% endif %}
+
+    </div>
+</div>
+
+{% empty %}
+<div class="alert alert-info">
+    Nenhum acompanhamento registrado para este estudante.
+</div>
+{% endfor %}
+
+<a href="{% url 'listar_estudantes' %}"
+   class="btn btn-outline-secondary mt-3">
+    Voltar
+</a>
+
+{% endblock %}

@@ -1,6 +1,6 @@
 from django import forms
 from django.utils import timezone
-from .models import Estudante, PEI
+from .models import Estudante, PEI, Acompanhamento
 
 
 class EstudanteForm(forms.ModelForm):
@@ -116,3 +116,37 @@ class PEIEdicaoForm(forms.ModelForm):
                 'rows': 4,
             }),
         }
+
+
+class AcompanhamentoForm(forms.ModelForm):
+
+    class Meta:
+        model = Acompanhamento
+        fields = [
+            'estudante',
+            'data',
+            'orientacao_pedagogica',
+            'observacao_sigilosa',
+        ]
+
+        widgets = {
+            'data': forms.DateInput(
+                attrs={'type': 'date', 'class': 'form-control'}
+            ),
+            'estudante': forms.Select(
+                attrs={'class': 'form-select'}
+            ),
+            'orientacao_pedagogica': forms.Textarea(
+                attrs={'class': 'form-control', 'rows': 4}
+            ),
+            'observacao_sigilosa': forms.Textarea(
+                attrs={'class': 'form-control', 'rows': 4}
+            ),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields['estudante'].queryset = (
+            Estudante.objects.filter(ativo=True)
+        )

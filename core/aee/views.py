@@ -8,16 +8,14 @@ from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.views.decorators.http import require_POST
 
-from .models import Estudante, PEI, HistoricoPEI
-from .forms import EstudanteForm, PEIForm, DevolucaoPEIForm
-
+from .models import Estudante, PEI, HistoricoPEI, Acompanhamento
 from .forms import (
     EstudanteForm,
     PEIForm,
     DevolucaoPEIForm,
     PEIEdicaoForm,
+    AcompanhamentoForm,
 )
-
 
 def equipe_aee_obrigatoria(view):
     @wraps(view)
@@ -322,3 +320,85 @@ def criar_nova_versao(request, id):
         return HttpResponseForbidden(str(erro))
 
     return redirect('listar_peis')
+
+
+@equipe_aee_obrigatoria
+def cadastrar_acompanhamento(request):
+    form = AcompanhamentoForm(request.POST or None)
+
+    if request.method == 'POST':
+        if form.is_valid():
+            acompanhamento = form.save(commit=False)
+
+            acompanhamento.autor = request.user
+
+            try:
+                acompanhamento.save()
+                return redirect(
+                    'listar_acompanhamentos',
+                    id=acompanhamento.estudante.id
+                )
+
+            except ValidationError as erro:
+                form.add_error(None, erro)
+
+    return render(
+        request,
+        'aee/acompanhamento_form.html',
+        {
+            'form': form,
+            'titulo': 'Cadastrar acompanhamento',
+        }
+    )
+
+
+@login_required
+def listar_acompanhamentos(request, id):
+
+    estudante = get_object_or_404(Estudante, id=id)
+
+    eh_equipe = request.user.groups.filter(
+        name='equipe_aee'
+    ).exists()
+
+    if eh_equipe:
+        acompanhamentos = Acompanhamento.objects.filter(
+            estudante=estudante
+        ).select_related('autor')
+
+        return render(
+            request,
+            'aee/acompanhamento_listar.html',
+            {
+                'estudante': estudante,
+                'acompanhamentos': acompanhamentos,
+                'eh_equipe': True,
+            }
+        )
+
+    eh_docente_vinculado = estudante.docentes.filter(
+        id=request.user.id
+    ).exists()
+
+    if not eh_docente_vinculado:
+        return HttpResponseForbidden('Acesso negado.')
+
+    # O docente recebe somente os campos permitidos.
+    # observacao_sigilosa não é consultada nem enviada ao template.
+    acompanhamentos = Acompanhamento.objects.filter(
+        estudante=estudante
+    ).values(
+        'data',
+        'orientacao_pedagogica',
+        'autor__username',
+    )
+
+    return render(
+        request,
+        'aee/acompanhamento_listar.html',
+        {
+            'estudante': estudante,
+            'acompanhamentos': acompanhamentos,
+            'eh_equipe': False,
+        }
+    )

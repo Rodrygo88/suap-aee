@@ -214,6 +214,7 @@ class HistoricoPEI(models.Model):
         return f'Histórico do PEI {self.pei.id}'
 
 
+
 class Acompanhamento(models.Model):
 
     estudante = models.ForeignKey(
@@ -234,7 +235,20 @@ class Acompanhamento(models.Model):
 
     observacao_sigilosa = models.TextField(blank=True)
 
+    def clean(self):
+        super().clean()
+
+        if self.data and self.data > timezone.localdate():
+            raise ValidationError({
+                'data': 'A data do acompanhamento não pode ser futura.'
+            })
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+    class Meta:
+        ordering = ['-data', '-id']
+
     def __str__(self):
-        return (
-            f'Acompanhamento - {self.estudante.nome}'
-        )
+        return f'Acompanhamento - {self.estudante.nome}'
