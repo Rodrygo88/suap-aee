@@ -1,21 +1,91 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <title>Login - Sistema AEE</title>
-</head>
-<body>
 
-    <h1>Sistema AEE</h1>
-    <h2>Entrar no sistema</h2>
+{% extends "aee/base.html" %}
 
-    <form method="POST">
-        {% csrf_token %}
-    
-        {{ form.as_p }}
-    
-        <button type="submit">Entrar</button>
-    </form>
+{% block title %}Login - Sistema AEE{% endblock %}
 
-</body>
-</html>
+{% block content %}
+
+<div class="row justify-content-center align-items-center"
+     style="min-height: 75vh;">
+
+    <div class="col-md-5 col-lg-4">
+
+        <div class="card shadow border-0">
+
+            <div class="card-body p-4">
+
+                <div class="text-center mb-4">
+
+                    <h2 class="fw-bold text-primary">
+                        Sistema AEE
+                    </h2>
+
+                    <p class="text-muted">
+                        Acesso ao sistema
+                    </p>
+
+                </div>
+
+                {% if form.errors %}
+                <div class="alert alert-danger">
+                    Usuário ou senha incorretos.
+                </div>
+                {% endif %}
+
+                <form method="POST">
+
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Usuário
+                        </label>
+
+                        <input
+                            type="text"
+                            name="username"
+                            class="form-control"
+                            placeholder="Digite seu usuário"
+                            required
+                            autofocus
+                        >
+
+                    </div>
+
+                    <div class="mb-4">
+
+                        <label class="form-label">
+                            Senha
+                        </label>
+
+                        <input
+                            type="password"
+                            name="password"
+                            class="form-control"
+                            placeholder="Digite sua senha"
+                            required
+                        >
+
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-primary w-100">
+                        Entrar
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        <p class="text-center text-muted mt-3 small">
+            Sistema de Atendimento Educacional Especializado
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

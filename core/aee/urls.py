@@ -9,4 +9,5 @@ urlpatterns = [
     path('cadastrar/', views.cadastrar_estudante, name='cadastrar_estudante'),
     path('editar/<int:id>/', views.editar_estudante, name='editar_estudante'),
     path('inativar/<int:id>/', views.inativar_estudante, name='inativar_estudante'),
+    path('logout/', auth_views.LogoutView.as_view(), name='logout'),
 ]

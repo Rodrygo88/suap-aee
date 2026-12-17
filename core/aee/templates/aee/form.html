@@ -1,12 +1,95 @@
 
-<h1>{{ titulo }}</h1>
+{% extends "aee/base.html" %}
 
-<form method="POST">
-    {% csrf_token %}
+{% block title %}{{ titulo }} - Sistema AEE{% endblock %}
 
-    {{ form.as_p }}
+{% block content %}
 
-    <button type="submit">Salvar</button>
-</form>
+<div class="row justify-content-center">
 
-<a href="{% url 'listar_estudantes' %}">Voltar</a>
+    <div class="col-md-8 col-lg-7">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+
+            <div>
+                <h2 class="fw-bold text-primary mb-1">
+                    {{ titulo }}
+                </h2>
+
+                <p class="text-muted mb-0">
+                    Preencha os dados do estudante.
+                </p>
+            </div>
+
+            <a href="{% url 'listar_estudantes' %}"
+               class="btn btn-outline-secondary">
+                Voltar
+            </a>
+
+        </div>
+
+        <div class="card shadow-sm border-0">
+
+            <div class="card-body p-4">
+
+                <form method="POST">
+
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    {% for campo in form %}
+
+                        <div class="mb-3">
+
+                            <label for="{{ campo.id_for_label }}"
+                                   class="form-label fw-semibold">
+                                {{ campo.label }}
+                            </label>
+
+                            {{ campo }}
+
+                            {% if campo.help_text %}
+                                <div class="form-text">
+                                    {{ campo.help_text }}
+                                </div>
+                            {% endif %}
+
+                            {% for erro in campo.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ erro }}
+                                </div>
+                            {% endfor %}
+
+                        </div>
+
+                    {% endfor %}
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+
+                        <a href="{% url 'listar_estudantes' %}"
+                           class="btn btn-outline-secondary">
+                            Cancelar
+                        </a>
+
+                        <button type="submit" class="btn btn-primary">
+                            Salvar estudante
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
