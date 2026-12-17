@@ -1,0 +1,143 @@
+
+{% extends "aee/base.html" %}
+
+{% block title %}PEIs - Sistema AEE{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <h2 class="text-primary fw-bold">
+        Planos Educacionais Individualizados
+    </h2>
+
+    {% for grupo in user.groups.all %}
+        {% if grupo.name == 'equipe_aee' %}
+            <a href="{% url 'criar_pei' %}" class="btn btn-primary">
+                + Novo PEI
+            </a>
+        {% endif %}
+    {% endfor %}
+
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+
+                <thead class="table-primary">
+                    <tr>
+                        <th>Estudante</th>
+                        <th>Período</th>
+                        <th>Versão</th>
+                        <th>Situação</th>
+                        <th>Autor</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for pei in peis %}
+                    <tr>
+                        <td>{{ pei.estudante.nome }}</td>
+                        <td>{{ pei.periodo }}</td>
+                        <td>v{{ pei.versao }}</td>
+
+                        <td>
+                            {% if pei.situacao == 'APROVADO' %}
+                                <span class="badge bg-success">Aprovado</span>
+                            {% elif pei.situacao == 'EM_ANALISE' %}
+                                <span class="badge bg-primary">Em análise</span>
+                            {% elif pei.situacao == 'DEVOLVIDO' %}
+                                <span class="badge bg-danger">Devolvido</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Rascunho</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ pei.autor.username }}</td>
+
+                        <td>
+                            {% if pei.situacao == 'RASCUNHO' or pei.situacao == 'DEVOLVIDO' %}
+
+                                {% for grupo in user.groups.all %}
+                                    {% if grupo.name == 'equipe_aee' %}
+
+                                        <a href="{% url 'editar_pei' pei.id %}"
+                                           class="btn btn-warning btn-sm mb-1">
+                                            Editar
+                                        </a>
+
+                                        <form method="post"
+                                              action="{% url 'enviar_pei_analise' pei.id %}"
+                                              class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-primary btn-sm mb-1">
+                                                Enviar para análise
+                                            </button>
+                                        </form>
+
+                                    {% endif %}
+                                {% endfor %}
+
+                            {% elif pei.situacao == 'EM_ANALISE' %}
+
+                                {% for grupo in user.groups.all %}
+                                    {% if grupo.name == 'coordenacao_aee' %}
+
+                                        <form method="post"
+                                              action="{% url 'aprovar_pei' pei.id %}"
+                                              class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-success btn-sm mb-1">
+                                                Aprovar
+                                            </button>
+                                        </form>
+
+                                        <a href="{% url 'devolver_pei' pei.id %}"
+                                           class="btn btn-danger btn-sm mb-1">
+                                            Devolver
+                                        </a>
+
+                                    {% endif %}
+                                {% endfor %}
+
+                            {% elif pei.situacao == 'APROVADO' %}
+
+                                {% for grupo in user.groups.all %}
+                                    {% if grupo.name == 'equipe_aee' %}
+                                        <form method="post"
+                                              action="{% url 'criar_nova_versao' pei.id %}"
+                                              class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-info btn-sm">
+                                                Nova versão
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                {% endfor %}
+
+                            {% else %}
+                                <span class="text-muted">Nenhuma ação disponível</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">
+                            Nenhum PEI cadastrado.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,14 +1,22 @@
-
 from functools import wraps
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponseForbidden
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from django.core.exceptions import ValidationError
 from django.db.models import Q
+from django.views.decorators.http import require_POST
 
-from .models import Estudante
-from .forms import EstudanteForm
+from .models import Estudante, PEI, HistoricoPEI
+from .forms import EstudanteForm, PEIForm, DevolucaoPEIForm
+
+from .forms import (
+    EstudanteForm,
+    PEIForm,
+    DevolucaoPEIForm,
+    PEIEdicaoForm,
+)
 
 
 def equipe_aee_obrigatoria(view):
@@ -108,3 +116,209 @@ def inativar_estudante(request, id):
         estudante.save()
 
     return redirect('listar_estudantes')
+
+
+
+@equipe_aee_obrigatoria
+def criar_pei(request):
+
+    form = PEIForm(request.POST or None)
+
+    if request.method == 'POST':
+
+        if form.is_valid():
+
+            pei = form.save(commit=False)
+
+            pei.autor = request.user
+            pei.situacao = 'RASCUNHO'
+            pei.versao = 1
+
+            try:
+                pei.save()
+                return redirect('listar_peis')
+
+            except ValidationError as erro:
+                form.add_error(None, erro)
+
+    return render(request, 'aee/pei_form.html', {
+        'form': form,
+        'titulo': 'Criar PEI',
+    })
+
+
+@login_required
+def listar_peis(request):
+
+    autorizado = request.user.groups.filter(
+        name__in=['equipe_aee', 'coordenacao_aee']
+    ).exists()
+
+    if not autorizado:
+        return HttpResponseForbidden('Acesso negado.')
+
+    peis = PEI.objects.select_related(
+        'estudante',
+        'autor'
+    ).order_by(
+        '-periodo',
+        '-versao'
+    )
+
+    return render(request, 'aee/pei_listar.html', {
+        'peis': peis,
+    })
+
+
+@equipe_aee_obrigatoria
+@require_POST
+def enviar_pei_analise(request, id):
+    pei = get_object_or_404(PEI, id=id)
+
+    if pei.situacao != 'RASCUNHO' and pei.situacao != 'DEVOLVIDO':
+        return HttpResponseForbidden('Este PEI não pode ser enviado para análise.')
+
+    situacao_anterior = pei.situacao
+
+    pei.situacao = 'EM_ANALISE'
+    pei.save()
+
+    HistoricoPEI.objects.create(
+        pei=pei,
+        situacao_anterior=situacao_anterior,
+        situacao_nova='EM_ANALISE',
+        usuario=request.user,
+        justificativa=''
+    )
+
+    return redirect('listar_peis')
+
+def coordenacao_obrigatoria(view):
+    @wraps(view)
+    @login_required
+    def verificar(request, *args, **kwargs):
+
+        if not request.user.groups.filter(
+            name='coordenacao_aee'
+        ).exists():
+            return HttpResponseForbidden('Acesso negado.')
+
+        return view(request, *args, **kwargs)
+
+    return verificar
+
+
+@coordenacao_obrigatoria
+@require_POST
+def aprovar_pei(request, id):
+
+    pei = get_object_or_404(PEI, id=id)
+
+    if pei.situacao != 'EM_ANALISE':
+        return HttpResponseForbidden(
+            'Somente PEIs em análise podem ser aprovados.'
+        )
+
+    situacao_anterior = pei.situacao
+
+    pei.situacao = 'APROVADO'
+    pei.save()
+
+    HistoricoPEI.objects.create(
+        pei=pei,
+        situacao_anterior=situacao_anterior,
+        situacao_nova='APROVADO',
+        usuario=request.user,
+        justificativa=''
+    )
+
+    return redirect('listar_peis')
+
+
+@coordenacao_obrigatoria
+def devolver_pei(request, id):
+
+    pei = get_object_or_404(PEI, id=id)
+
+    if pei.situacao != 'EM_ANALISE':
+        return HttpResponseForbidden(
+            'Somente PEIs em análise podem ser devolvidos.'
+        )
+
+    form = DevolucaoPEIForm(request.POST or None)
+
+    if request.method == 'POST' and form.is_valid():
+
+        situacao_anterior = pei.situacao
+        justificativa = form.cleaned_data['justificativa']
+
+        pei.situacao = 'DEVOLVIDO'
+        pei.save()
+
+        HistoricoPEI.objects.create(
+            pei=pei,
+            situacao_anterior=situacao_anterior,
+            situacao_nova='DEVOLVIDO',
+            usuario=request.user,
+            justificativa=justificativa
+        )
+
+        return redirect('listar_peis')
+
+    return render(request, 'aee/pei_devolver.html', {
+        'form': form,
+        'pei': pei,
+    })
+
+@equipe_aee_obrigatoria
+def editar_pei(request, id):
+
+    pei = get_object_or_404(PEI, id=id)
+
+    if pei.situacao not in ['RASCUNHO', 'DEVOLVIDO']:
+        return HttpResponseForbidden(
+            'Este PEI não pode ser editado.'
+        )
+
+    form = PEIEdicaoForm(
+        request.POST or None,
+        instance=pei
+    )
+
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        return redirect('listar_peis')
+
+    return render(request, 'aee/pei_editar.html', {
+        'form': form,
+        'pei': pei,
+    })
+
+
+@equipe_aee_obrigatoria
+@require_POST
+def criar_nova_versao(request, id):
+
+    pei = get_object_or_404(PEI, id=id)
+
+    if pei.situacao != 'APROVADO':
+        return HttpResponseForbidden(
+            'Somente PEIs aprovados podem gerar nova versão.'
+        )
+
+    nova_versao = PEI(
+        estudante=pei.estudante,
+        periodo=pei.periodo,
+        objetivos=pei.objetivos,
+        adaptacoes=pei.adaptacoes,
+        situacao='RASCUNHO',
+        versao=pei.versao + 1,
+        autor=request.user,
+    )
+
+    try:
+        nova_versao.save()
+    except ValidationError as erro:
+        return HttpResponseForbidden(str(erro))
+
+    return redirect('listar_peis')

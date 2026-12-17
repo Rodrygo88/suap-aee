@@ -1,7 +1,6 @@
-
 from django import forms
-from .models import Estudante
 from django.utils import timezone
+from .models import Estudante, PEI
 
 
 class EstudanteForm(forms.ModelForm):
@@ -42,3 +41,78 @@ class EstudanteForm(forms.ModelForm):
             )
 
         return data
+
+
+
+class PEIForm(forms.ModelForm):
+
+    estudante = forms.ModelChoiceField(
+        queryset=Estudante.objects.filter(ativo=True),
+        widget=forms.Select(attrs={
+            'class': 'form-select'
+        }),
+        label='Estudante'
+    )
+
+    class Meta:
+        model = PEI
+
+        fields = [
+            'estudante',
+            'periodo',
+            'objetivos',
+            'adaptacoes',
+        ]
+
+        widgets = {
+            'periodo': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Ex.: 2026.1'
+            }),
+
+            'objetivos': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 4,
+                'placeholder': 'Descreva os objetivos do PEI'
+            }),
+
+            'adaptacoes': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 4,
+                'placeholder': 'Descreva as adaptações necessárias'
+            }),
+        }
+
+
+class DevolucaoPEIForm(forms.Form):
+
+    justificativa = forms.CharField(
+        label='Justificativa da devolução',
+        required=True,
+        widget=forms.Textarea(attrs={
+            'class': 'form-control',
+            'rows': 4,
+            'placeholder': 'Informe o motivo da devolução'
+        })
+    )
+
+class PEIEdicaoForm(forms.ModelForm):
+
+    class Meta:
+        model = PEI
+        fields = [
+            'objetivos',
+            'adaptacoes',
+        ]
+
+        widgets = {
+            'objetivos': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 4,
+            }),
+
+            'adaptacoes': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 4,
+            }),
+        }

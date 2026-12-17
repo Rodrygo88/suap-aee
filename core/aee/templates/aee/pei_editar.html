@@ -1,0 +1,38 @@
+{% extends "aee/base.html" %}
+
+{% block title %}Editar PEI{% endblock %}
+
+{% block content %}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        <h3 class="text-primary mb-3">Editar PEI</h3>
+
+        <p>
+            <strong>Estudante:</strong> {{ pei.estudante.nome }}
+        </p>
+
+        <p>
+            <strong>Período:</strong> {{ pei.periodo }}
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit" class="btn btn-primary">
+                Salvar alterações
+            </button>
+
+            <a href="{% url 'listar_peis' %}"
+               class="btn btn-secondary">
+                Cancelar
+            </a>
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}
