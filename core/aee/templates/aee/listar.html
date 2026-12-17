@@ -11,15 +11,20 @@
         <p class="text-muted mb-0">Gerenciamento de estudantes do AEE</p>
     </div>
 
-    <div>
-        <a href="{% url 'cadastrar_estudante' %}"
-           class="btn btn-primary">
-            + Cadastrar estudante
+    <div class="d-flex gap-2">
+        <a href="{% url 'painel_equipe' %}"
+           class="btn btn-success">
+            Painel da equipe
         </a>
 
         <a href="{% url 'listar_peis' %}"
            class="btn btn-outline-primary">
             Gerenciar PEIs
+        </a>
+
+        <a href="{% url 'cadastrar_estudante' %}"
+           class="btn btn-primary">
+            + Cadastrar estudante
         </a>
     </div>
 </div>
@@ -27,9 +32,7 @@
 <!-- Pesquisa -->
 <div class="card shadow-sm border-0 mb-4">
     <div class="card-body">
-
         <form method="GET" class="row g-2">
-
             <div class="col-md-10">
                 <input
                     type="text"
@@ -45,21 +48,15 @@
                     Buscar
                 </button>
             </div>
-
         </form>
-
     </div>
 </div>
 
 <!-- Tabela -->
 <div class="card shadow-sm border-0">
-
     <div class="card-body">
-
         <div class="table-responsive">
-
             <table class="table table-hover align-middle">
-
                 <thead class="table-primary">
                     <tr>
                         <th>Matrícula</th>
@@ -70,9 +67,7 @@
                 </thead>
 
                 <tbody>
-
                     {% for estudante in estudantes %}
-
                     <tr>
                         <td>{{ estudante.matricula }}</td>
 
@@ -83,7 +78,6 @@
                         <td>{{ estudante.curso }}</td>
 
                         <td class="text-center">
-
                             <a href="{% url 'listar_acompanhamentos' estudante.id %}"
                                class="btn btn-info btn-sm">
                                 Acompanhamentos
@@ -97,7 +91,6 @@
                             <form method="POST"
                                   action="{% url 'inativar_estudante' estudante.id %}"
                                   class="d-inline">
-
                                 {% csrf_token %}
 
                                 <button type="submit"
@@ -105,31 +98,23 @@
                                         onclick="return confirm('Deseja realmente inativar este estudante?')">
                                     Inativar
                                 </button>
-
                             </form>
-
                         </td>
                     </tr>
 
                     {% empty %}
-
                     <tr>
                         <td colspan="4" class="text-center text-muted py-4">
                             Nenhum estudante encontrado.
                         </td>
                     </tr>
-
                     {% endfor %}
-
                 </tbody>
-
             </table>
-
         </div>
 
         <!-- Paginação -->
         <div class="d-flex justify-content-between align-items-center mt-3">
-
             <span class="text-muted small">
                 Página {{ estudantes.number }}
                 de {{ estudantes.paginator.num_pages }}
@@ -137,7 +122,6 @@
 
             <nav>
                 <ul class="pagination mb-0">
-
                     {% if estudantes.has_previous %}
                     <li class="page-item">
                         <a class="page-link"
@@ -163,12 +147,9 @@
                         <span class="page-link">Próxima</span>
                     </li>
                     {% endif %}
-
                 </ul>
             </nav>
-
         </div>
-
     </div>
 </div>
 
